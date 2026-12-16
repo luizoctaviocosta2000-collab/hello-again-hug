@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, CircleDollarSign, Loader2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { type ImobfyUser } from "../lib/imobfy-session";
+import VgvCelebration from "./VgvCelebration";
 
 type VgvEntry = { id: string; deal_id: string | null; reference_month: string; vgv: number; created_at?: string };
 type Property = { id: string; title: string; address: string | null; neighborhood: string | null; sale_value: number };
@@ -20,6 +21,7 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
   const [split, setSplit] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [celebration, setCelebration] = useState<{ value: number; kind: "sale" | "historical" } | null>(null);
 
   async function load() {
     setLoading(true);
@@ -45,7 +47,7 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
   }, [entries]);
 
   function reset() {
-    setOpen(null); setMonth(""); setValue(""); setPropertyId(""); setSoldAt(new Date().toISOString().slice(0, 10)); setCommissionType("captacao"); setSplit(false); setNotice("");
+    setOpen(null); setMonth(""); setValue(""); setPropertyId(""); setSoldAt(new Date().toISOString().slice(0, 10)); setCommissionType("captacao"); setSplit(false); setNotice(""); setCelebration(null);
   }
 
   async function addHistorical() {
@@ -60,7 +62,7 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
       p_split: split,
     });
     if (error) setNotice(error.message);
-    else { setOpen(null); setMonth(""); setValue(""); setCommissionType("captacao"); setSplit(false); setNotice("VGV histórico e comissão lançados com sucesso."); await load(); }
+    else { setOpen(null); setMonth(""); setValue(""); setCommissionType("captacao"); setSplit(false); setNotice("VGV histórico e comissão lançados com sucesso."); await load(); setCelebration({ value: numericValue, kind: "historical" }); }
     setSaving(false);
   }
 
@@ -82,7 +84,7 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
         p_split: split,
       });
       if (error) setNotice(error.message);
-      else { setOpen(null); setValue(""); setPropertyId(""); setCommissionType("captacao"); setSplit(false); setSoldAt(new Date().toISOString().slice(0, 10)); setNotice("VGV avulso lançado. Comissão calculada automaticamente."); await load(); }
+      else { setOpen(null); setValue(""); setPropertyId(""); setCommissionType("captacao"); setSplit(false); setSoldAt(new Date().toISOString().slice(0, 10)); setNotice("VGV avulso lançado. Comissão calculada automaticamente."); await load(); setCelebration({ value: numericValue, kind: "sale" }); }
       setSaving(false);
       return;
     }
@@ -97,7 +99,7 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
       p_notes: "Venda lançada diretamente, fora do funil de negócios.",
     });
     if (error) setNotice(error.message);
-    else { setOpen(null); setValue(""); setPropertyId(""); setCommissionType("captacao"); setSplit(false); setSoldAt(new Date().toISOString().slice(0, 10)); setNotice("Venda lançada. VGV e comissão foram calculados automaticamente."); await load(); }
+    else { setOpen(null); setValue(""); setPropertyId(""); setCommissionType("captacao"); setSplit(false); setSoldAt(new Date().toISOString().slice(0, 10)); setNotice("Venda lançada. VGV e comissão foram calculados automaticamente."); await load(); setCelebration({ value: numericValue, kind: "sale" }); }
     setSaving(false);
   }
 
@@ -149,5 +151,6 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
       </>}
       <div className="mvp-actions"><button type="button" className="clean-button secondary" onClick={reset}>Cancelar</button><button type="button" className="clean-button primary" disabled={saving} onClick={() => void (open === "sale" ? addDirectSale() : addHistorical())}>{saving ? "Calculando..." : open === "sale" ? "Lançar venda" : "Lançar VGV + comissão"}</button></div>
     </div></div>}
+    {celebration && <VgvCelebration amount={celebration.value} kind={celebration.kind} onClose={() => setCelebration(null)} />}
   </div>;
 }

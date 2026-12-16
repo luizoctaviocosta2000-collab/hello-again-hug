@@ -151,6 +151,6 @@ export default function ImobfyVgvCore({ user }: { user: ImobfyUser }) {
       </>}
       <div className="mvp-actions"><button type="button" className="clean-button secondary" onClick={reset}>Cancelar</button><button type="button" className="clean-button primary" disabled={saving} onClick={() => void (open === "sale" ? addDirectSale() : addHistorical())}>{saving ? "Calculando..." : open === "sale" ? "Lançar venda" : "Lançar VGV + comissão"}</button></div>
     </div></div>}
-    {celebration && <VgvCelebration amount={celebration.value} kind={celebration.kind} onClose={() => setCelebration(null)} />}
+    {celebration && <VgvCelebration kind={celebration.kind} onClose={() => setCelebration(null)} />}
   </div>;
 }
